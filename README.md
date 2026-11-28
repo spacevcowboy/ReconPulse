@@ -1,42 +1,59 @@
-# ReconPulse 🔍
+# ReconPulse
 
-**ReconPulse** is a lightweight, modular command-line reconnaissance utility built in Python. Designed for security professionals and administrators, it automates the initial phases of target assessment by combining DNS resolution, HTTP security header auditing, and structured Nmap service fingerprinting into a single workflow.
+ReconPulse is a command-line reconnaissance utility written in Python. Given a target, it:
 
----
+1. Resolves the hostname to an IP address.
+2. Requests the target over HTTPS, falling back to HTTP, and reports four common security headers.
+3. Runs a fast Nmap service and version scan on the top 100 ports.
 
-## 💻 Development Environment
-Built with a clean, object-oriented script structure inside a modern text editor environment:
+It is a single script with no external services, and it's meant as a first-pass overview before deeper testing.
 
-![VS Code Development Setup](path/to/your/vscode-screenshot.png)
+## Requirements
 
----
+- Python 3.8 or later
+- [Nmap](https://nmap.org/download) installed and available on your PATH
+- The `requests` package
 
-## ⚡ Execution & Sample Output
-Running the utility against an authorized target automatically validates the host, tests HTTPS/HTTP fallback headers, and invokes optimized Nmap service scans:
+## Installation
 
-![Terminal Execution Output](path/to/your/terminal-screenshot.png)
+```bash
+git clone https://github.com/spacevcowboy/ReconPulse.git
+cd ReconPulse
+pip install -r requirements.txt
+```
 
-```text
-$ python3 recon.py -t scanme.nmap.org
+## Usage
 
-    ██████╗ ███████╗ ██████╗ ██████╗ ██████╗ ██╗   ██╗██╗     ███████╗
-    ██╔══██╗██╔════╝██╔════╝██╔═══██╗██╔══██╗██║   ██║██║     ██╔════╝
-    ██████╔╝█████╗  ██║     ██║   ██║██████╔╝██║   ██║██║     ███████╗
-    ██╔══██╗██╔══╝  ██║     ██║   ██║██╔═══╝ ██║   ██║██║     ╚╚══██║
-    ██║  ██║███████╗╚██████╗╚██████╔╝██║     ╚██████╔╝███████╗███████║
+```bash
+python3 recon.py -t <target>
+```
 
-[-] Automated Recon & Footprinting Utility v1.0
+Examples:
 
-[+] Target Resolved: target-host -> [IP_ADDRESS]
+```bash
+python3 recon.py -t scanme.nmap.org
+python3 recon.py -t 192.168.56.101
+```
 
---- [ HTTP Headers & Security Audit ] ---
-[!] HTTPS connection failed or timed out. Trying HTTP...
-[+] HTTP Status Code: 200
+## What it checks
 
---- [ Nmap Port Scan & Service Detection ] ---
-[*] Running quick service scan on top common ports...
-PORT   STATE SERVICE VERSION
-22/tcp open  ssh     OpenSSH
-80/tcp open  http    Apache httpd
+| Check | Method | Notes |
+|---|---|---|
+| Name resolution | `socket.gethostbyname` | IPv4 only |
+| HTTP headers | `requests`, HTTPS first, then HTTP | Reports `Server`, `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options` |
+| Services | `nmap -T4 -F -sV` | Top 100 ports with version detection |
 
-[+] Recon completed successfully.
+## Limitations
+
+- Name resolution covers IPv4 addresses only and doesn't query other DNS record types (MX, TXT, NS).
+- The header check looks for four headers. It does not evaluate their values.
+- Results depend on Nmap's detection and on whether the target responds.
+- The scan is intentionally fast and shallow.
+
+## Legal and ethical use
+
+Use ReconPulse only against systems you own or have explicit written permission to test. The author is not responsible for misuse.
+
+## Project status
+
+This is a learning project. Planned improvements include DNS record checks, JSON output, and unit tests.
